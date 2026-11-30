@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Solidity Cheat Sheet</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0b0f1a; }
+  body {
+    width: 2000px;
+    font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #dbe2f0;
+    padding: 48px 48px 36px;
+    background:
+      radial-gradient(1200px 600px at 0% 0%, rgba(98, 126, 234, .18), transparent 60%),
+      radial-gradient(1000px 600px at 100% 100%, rgba(168, 85, 247, .14), transparent 60%),
+      #0b0f1a;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 36px; margin-bottom: 32px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #1d2547 0%, #2a1f4d 100%);
+    border: 1px solid #39407a;
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
+  }
+  .brand { display: flex; align-items: center; gap: 24px; }
+  .logo { width: 64px; height: 64px; }
+  h1 { font-size: 46px; font-weight: 800; letter-spacing: -.5px; color: #fff; }
+  h1 span { background: linear-gradient(90deg, #8ea2ff, #c38cff); -webkit-background-clip: text; color: transparent; }
+  .subtitle { font-size: 18px; color: #a8b3d6; margin-top: 4px; }
+  .meta { text-align: right; font-size: 16px; color: #a8b3d6; line-height: 1.6; }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #2f3870; color: #cdd5ff; font-weight: 600; font-size: 14px; margin-left: 6px; }
+
+  .grid { column-count: 4; column-gap: 24px; }
+  .card {
+    break-inside: avoid;
+    margin-bottom: 24px;
+    background: #131a2b;
+    border: 1px solid #222c45;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(0,0,0,.25);
+  }
+  .card h2 {
+    font-size: 19px; font-weight: 700; color: #fff;
+    padding: 12px 18px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid #222c45;
+  }
+  .card h2 .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px;
+    font-size: 14px; font-weight: 800; color: #0b0f1a;
+  }
+  .body { padding: 12px 18px 14px; }
+  pre {
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13.5px; line-height: 1.55;
+    background: #0d1322; border: 1px solid #1d2640;
+    border-radius: 10px; padding: 10px 12px;
+    white-space: pre; overflow: hidden; color: #d6deeb;
+  }
+  table + pre, ul + pre { margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: #8ea2ff; font-weight: 700; padding: 6px 6px; border-bottom: 1px solid #2a3556; font-size: 13px; text-transform: uppercase; letter-spacing: .4px; }
+  td { padding: 6px 6px; border-bottom: 1px solid #1c2440; vertical-align: top; line-height: 1.4; }
+  tr:last-child td { border-bottom: none; }
+  td code, p code, li code, .tip code, .warn code {
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px;
+    background: #1d2540; color: #ffd580; padding: 1px 6px; border-radius: 5px;
+  }
+  p, li { font-size: 14.5px; line-height: 1.5; color: #c3cbe0; }
+  ul { padding-left: 18px; }
+  li { margin: 3px 0; }
+  .yes { color: #4ade80; font-weight: 700; }
+  .no { color: #f87171; font-weight: 700; }
+  .warn {
+    margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.5;
+    background: rgba(248,113,113,.1); border-left: 3px solid #f87171; color: #fecaca;
+  }
+  .tip {
+    margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.5;
+    background: rgba(74,222,128,.08); border-left: 3px solid #4ade80; color: #bbf7d0;
+  }
+
+  .c1 h2 { background: linear-gradient(90deg, rgba(142,162,255,.18), transparent); } .c1 .num { background: #8ea2ff; }
+  .c2 h2 { background: linear-gradient(90deg, rgba(56,189,248,.18), transparent); } .c2 .num { background: #38bdf8; }
+  .c3 h2 { background: linear-gradient(90deg, rgba(74,222,128,.18), transparent); } .c3 .num { background: #4ade80; }
+  .c4 h2 { background: linear-gradient(90deg, rgba(250,204,21,.18), transparent); } .c4 .num { background: #facc15; }
+  .c5 h2 { background: linear-gradient(90deg, rgba(251,146,60,.18), transparent); } .c5 .num { background: #fb923c; }
+  .c6 h2 { background: linear-gradient(90deg, rgba(248,113,113,.18), transparent); } .c6 .num { background: #f87171; }
+  .c7 h2 { background: linear-gradient(90deg, rgba(195,140,255,.18), transparent); } .c7 .num { background: #c38cff; }
+  .c8 h2 { background: linear-gradient(90deg, rgba(45,212,191,.18), transparent); } .c8 .num { background: #2dd4bf; }
+
+  /* syntax highlighting */
+  .k { color: #c792ea; }
+  .t { color: #82aaff; }
+  .s { color: #c3e88d; }
+  .n { color: #f78c6c; }
+  .c { color: #637399; font-style: italic; }
+  .g { color: #ffcb6b; }
+  .f { color: #89ddff; }
+
+  footer {
+    margin-top: 8px; padding: 18px 24px; border-radius: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: #131a2b; border: 1px solid #222c45; font-size: 15px; color: #8d98ba;
+  }
+  footer .legend span { margin-left: 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 256 417" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#8ea2ff" d="M127.9 0l-2.8 9.5v275.7l2.8 2.8 127.9-75.6z"/>
+      <path fill="#c38cff" d="M127.9 0L0 212.3l127.9 75.6V154.2z"/>
+      <path fill="#8ea2ff" d="M127.9 312.2l-1.6 1.9v98.2l1.6 4.6L256 236.6z"/>
+      <path fill="#c38cff" d="M127.9 416.9V312.2L0 236.6z"/>
+      <path fill="#5b6bc9" d="M127.9 287.9l127.9-75.6-127.9-58.1z"/>
+      <path fill="#7d5bc9" d="M0 212.3l127.9 75.6V154.2z"/>
+    </svg>
+    <div>
+      <h1><span>Solidity</span> Cheat Sheet</h1>
+      <div class="subtitle">Core concepts, syntax &amp; best practices for smart contract development on the EVM</div>
+    </div>
+  </div>
+  <div class="meta">
+    Compiler <span class="pill">^0.8.x</span><br>
+    Built-in overflow checks • Custom errors • Immutable
+  </div>
+</header>
+
+<div class="grid">
+
+  <div class="card c1">
+    <h2><span class="num">01</span>Contract Structure</h2>
+    <div class="body">
+<pre class="sol">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import "./IERC20.sol";
+
+contract MyToken is Ownable {
+    // 1. Type declarations
+    // 2. State variables
+    // 3. Events &amp; errors
+    // 4. Modifiers
+    // 5. Constructor
+    // 6. receive / fallback
+    // 7. external → public →
+    //    internal → private
+    //    (view / pure last)
+}</pre>
+    </div>
+  </div>
+
+  <div class="card c2">
+    <h2><span class="num">02</span>Value Types</h2>
+    <div class="body">
+<pre class="sol">bool    isActive = true;
+uint256 count = 42;      // 0 → 2²⁵⁶-1
+int256  delta = -7;      // signed
+uint8   small = 255;     // uint8..uint256
+address owner = msg.sender;
+address payable wallet;  // can receive ETH
+bytes32 hash;            // fixed bytes1..32
+enum Status { Pending, Active, Closed }
+
+type(uint256).max        // max value</pre>
+      <div class="tip">Default values: <code>0</code>, <code>false</code>, <code>address(0)</code> — there is no <code>null</code>.</div>
+    </div>
+  </div>
+
+  <div class="card c3">
+    <h2><span class="num">03</span>Reference Types</h2>
+    <div class="body">
+<pre class="sol">uint256[] public nums;         // dynamic
+uint256[5] fixedNums;          // fixed size
+string name = "Alice";
+bytes data;                    // dynamic bytes
+
+struct User {
+    address wallet;
+    uint256 balance;
+}
+User[] users;
+
+mapping(address =&gt; uint256) balances;
+mapping(address =&gt;
+    mapping(address =&gt; uint256)) allowance;
+
+nums.push(1); nums.pop(); nums.length;
+delete balances[user];  // reset to default</pre>
+      <div class="warn">Mappings can't be iterated and have no length — track keys separately.</div>
+    </div>
+  </div>
+
+  <div class="card c4">
+    <h2><span class="num">04</span>Data Locations</h2>
+    <div class="body">
+      <table>
+        <tr><th>Location</th><th>Lifetime</th><th>Gas</th></tr>
+        <tr><td><code>storage</code></td><td>Permanent, on-chain state</td><td>Very high</td></tr>
+        <tr><td><code>memory</code></td><td>Function call, mutable</td><td>Medium</td></tr>
+        <tr><td><code>calldata</code></td><td>Function args, read-only</td><td>Lowest</td></tr>
+        <tr><td><code>stack</code></td><td>Local value types</td><td>Cheap</td></tr>
+        <tr><td><code>transient</code></td><td>Single transaction (0.8.24+)</td><td>Low</td></tr>
+      </table>
+<pre class="sol">function f(string calldata s) external {
+    User storage u = users[0];  // reference
+    User memory  c = users[0];  // copy
+}</pre>
+    </div>
+  </div>
+
+  <div class="card c5">
+    <h2><span class="num">05</span>Function Visibility</h2>
+    <div class="body">
+      <table>
+        <tr><th>Keyword</th><th>External</th><th>Inside</th><th>Child</th></tr>
+        <tr><td><code>public</code></td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td><code>external</code></td><td class="yes">✓</td><td class="no">✗*</td><td class="no">✗</td></tr>
+        <tr><td><code>internal</code></td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td><code>private</code></td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td></tr>
+      </table>
+      <p style="margin-top:8px;font-size:13px;color:#8d98ba">* callable internally only via <code>this.f()</code></p>
+      <div class="warn"><code>private</code> ≠ secret. All on-chain data is publicly readable.</div>
+    </div>
+  </div>
+
+  <div class="card c6">
+    <h2><span class="num">06</span>State Mutability</h2>
+    <div class="body">
+<pre class="sol">// reads state, no writes (free off-chain)
+function getBal() public view returns (uint256) {
+    return balances[msg.sender];
+}
+// no state read or write
+function add(uint a, uint b) public pure
+    returns (uint) { return a + b; }
+
+// can receive ETH
+function deposit() external payable {
+    balances[msg.sender] += msg.value;
+}</pre>
+    </div>
+  </div>
+
+  <div class="card c7">
+    <h2><span class="num">07</span>Modifiers</h2>
+    <div class="body">
+<pre class="sol">modifier onlyOwner() {
+    if (msg.sender != owner) revert NotOwner();
+    _;   // function body runs here
+}
+
+modifier minAmount(uint256 amt) {
+    require(msg.value &gt;= amt, "Too low");
+    _;
+}
+
+function withdraw() external onlyOwner { ... }</pre>
+    </div>
+  </div>
+
+  <div class="card c8">
+    <h2><span class="num">08</span>Constructor, Constant &amp; Immutable</h2>
+    <div class="body">
+<pre class="sol">uint256 constant FEE = 100;   // compile-time
+address immutable owner;      // set once
+
+constructor(address _owner) {
+    owner = _owner;  // runs once at deploy
+}</pre>
+      <div class="tip"><code>constant</code> / <code>immutable</code> are embedded in bytecode → no SLOAD, big gas savings.</div>
+    </div>
+  </div>
+
+  <div class="card c1">
+    <h2><span class="num">09</span>Events</h2>
+    <div class="body">
+<pre class="sol">event Transfer(
+    address indexed from,   // up to 3 indexed
+    address indexed to,     // (searchable topics)
+    uint256 amount
+);
+
+emit Transfer(msg.sender, to, amount);</pre>
+      <div class="tip">Logs are cheap storage for off-chain apps; contracts <b>cannot</b> read them.</div>
+    </div>
+  </div>
+
+  <div class="card c6">
+    <h2><span class="num">10</span>Error Handling</h2>
+    <div class="body">
+<pre class="sol">error LowBalance(uint256 have, uint256 need);
+
+require(amt &gt; 0, "Zero amount");  // inputs
+if (bal &lt; amt) revert LowBalance(bal, amt);
+assert(total == a + b);          // invariants
+
+try other.call() returns (uint v) {
+    // success
+} catch Error(string memory reason) {
+    // revert("...") / require
+} catch (bytes memory data) {
+    // custom error / panic
+}</pre>
+      <div class="tip">Custom errors are cheaper than revert strings.</div>
+    </div>
+  </div>
+
+  <div class="card c2">
+    <h2><span class="num">11</span>Global Variables</h2>
+    <div class="body">
+      <table>
+        <tr><td><code>msg.sender</code></td><td>Direct caller address</td></tr>
+        <tr><td><code>msg.value</code></td><td>Wei sent with the call</td></tr>
+        <tr><td><code>msg.data</code></td><td>Full calldata</td></tr>
+        <tr><td><code>msg.sig</code></td><td>Function selector (bytes4)</td></tr>
+        <tr><td><code>tx.origin</code></td><td>Original EOA (avoid for auth!)</td></tr>
+        <tr><td><code>block.timestamp</code></td><td>Block time in seconds</td></tr>
+        <tr><td><code>block.number</code></td><td>Current block number</td></tr>
+        <tr><td><code>block.chainid</code></td><td>Chain ID</td></tr>
+        <tr><td><code>gasleft()</code></td><td>Remaining gas</td></tr>
+        <tr><td><code>address(this)</code></td><td>Current contract</td></tr>
+        <tr><td><code>addr.balance</code></td><td>ETH balance in wei</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card c3">
+    <h2><span class="num">12</span>Sending &amp; Receiving Ether</h2>
+    <div class="body">
+<pre class="sol">// ✅ Recommended
+(bool ok, ) = payable(to).call{value: amt}("");
+require(ok, "Transfer failed");
+
+// ⚠️ Legacy (2300 gas stipend)
+payable(to).transfer(amt);       // reverts
+bool s = payable(to).send(amt);  // → bool
+
+receive() external payable { }   // empty calldata
+fallback() external payable { }  // no match</pre>
+    </div>
+  </div>
+
+  <div class="card c7">
+    <h2><span class="num">13</span>Inheritance &amp; Interfaces</h2>
+    <div class="body">
+<pre class="sol">interface IERC20 {
+    function transfer(address to, uint256 amt)
+        external returns (bool);
+}
+
+abstract contract Base {
+    function greet() public virtual
+        returns (string memory);
+}
+
+contract Child is Base, Ownable {
+    function greet() public pure override
+        returns (string memory) { return "hi"; }
+}
+// super.fn() → calls parent (C3 linearization)</pre>
+    </div>
+  </div>
+
+  <div class="card c5">
+    <h2><span class="num">14</span>Libraries &amp; using-for</h2>
+    <div class="body">
+<pre class="sol">library MathLib {
+    function double(uint256 x)
+        internal pure returns (uint256) {
+        return x * 2;
+    }
+}
+
+contract Calc {
+    using MathLib for uint256;
+    function f(uint256 x) external pure
+        returns (uint256) { return x.double(); }
+}</pre>
+    </div>
+  </div>
+
+  <div class="card c4">
+    <h2><span class="num">15</span>Control Flow</h2>
+    <div class="body">
+<pre class="sol">if (x &gt; 10) { ... } else if (x == 0) { ... }
+else { ... }
+
+for (uint256 i; i &lt; arr.length; ++i) { ... }
+while (cond) { ... }
+do { ... } while (cond);
+
+uint256 r = a &gt; b ? a : b;  // ternary
+
+unchecked { ++i; }  // skip overflow check</pre>
+      <div class="warn">Avoid unbounded loops over storage arrays — they can hit the block gas limit.</div>
+    </div>
+  </div>
+
+  <div class="card c8">
+    <h2><span class="num">16</span>Units</h2>
+    <div class="body">
+      <table>
+        <tr><th>Ether</th><th>Value</th><th>Time</th><th>Seconds</th></tr>
+        <tr><td><code>1 wei</code></td><td>1</td><td><code>1 minutes</code></td><td>60</td></tr>
+        <tr><td><code>1 gwei</code></td><td>10⁹ wei</td><td><code>1 hours</code></td><td>3,600</td></tr>
+        <tr><td><code>1 ether</code></td><td>10¹⁸ wei</td><td><code>1 days</code></td><td>86,400</td></tr>
+        <tr><td></td><td></td><td><code>1 weeks</code></td><td>604,800</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card c1">
+    <h2><span class="num">17</span>ABI Encoding &amp; Hashing</h2>
+    <div class="body">
+<pre class="sol">abi.encode(a, b);             // padded, safe
+abi.encodePacked(a, b);       // compact
+abi.encodeWithSelector(sel, a);
+abi.encodeCall(IERC20.transfer, (to, amt));
+abi.decode(data, (uint256, address));
+
+keccak256(abi.encode(a, b));  // bytes32 hash
+bytes4 sel = this.transfer.selector;
+ecrecover(hash, v, r, s);     // signer address</pre>
+      <div class="warn"><code>encodePacked</code> with 2+ dynamic types can cause hash collisions.</div>
+    </div>
+  </div>
+
+  <div class="card c2">
+    <h2><span class="num">18</span>Low-Level Calls</h2>
+    <div class="body">
+      <table>
+        <tr><td><code>call</code></td><td>Calls another contract, can send ETH</td></tr>
+        <tr><td><code>delegatecall</code></td><td>Runs target code in the <b>caller's</b> storage (proxies)</td></tr>
+        <tr><td><code>staticcall</code></td><td>Read-only call, reverts on state change</td></tr>
+      </table>
+<pre class="sol">(bool ok, bytes memory ret) = target.call(
+    abi.encodeWithSignature("set(uint256)", 5)
+);</pre>
+    </div>
+  </div>
+
+  <div class="card c6">
+    <h2><span class="num">19</span>Security Best Practices</h2>
+    <div class="body">
+      <ul>
+        <li><b>Checks → Effects → Interactions</b> (CEI) pattern</li>
+        <li>Use <code>ReentrancyGuard</code> / <code>nonReentrant</code></li>
+        <li>Access control: <code>Ownable</code>, <code>AccessControl</code></li>
+        <li>Never use <code>tx.origin</code> for authentication</li>
+        <li>Don't use <code>block.timestamp</code> for randomness — use Chainlink VRF</li>
+        <li>Pull over push payments</li>
+        <li>Check return values of low-level calls</li>
+        <li>Use <code>SafeERC20</code> for token transfers</li>
+        <li>Beware front-running, oracle manipulation, flash loans</li>
+      </ul>
+<pre class="sol">function withdraw() external nonReentrant {
+    uint256 amt = bal[msg.sender];  // Check
+    bal[msg.sender] = 0;            // Effect
+    (bool ok,) = msg.sender.call{value: amt}("");
+    require(ok);                    // Interact
+}</pre>
+    </div>
+  </div>
+
+  <div class="card c3">
+    <h2><span class="num">20</span>Gas Optimization</h2>
+    <div class="body">
+      <ul>
+        <li>Pack storage vars into 32-byte slots (e.g. <code>uint128</code> + <code>uint128</code>)</li>
+        <li>Use <code>calldata</code> for read-only external params</li>
+        <li>Cache storage reads in local variables</li>
+        <li><code>constant</code> / <code>immutable</code> for fixed values</li>
+        <li>Custom errors instead of revert strings</li>
+        <li><code>++i</code> and <code>unchecked</code> in safe loops</li>
+        <li>Prefer <code>mapping</code> over array lookups</li>
+        <li>Emit events instead of storing unused data</li>
+        <li>Short-circuit cheap conditions first</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card c7">
+    <h2><span class="num">21</span>Common Standards</h2>
+    <div class="body">
+      <table>
+        <tr><td><code>ERC-20</code></td><td>Fungible tokens</td></tr>
+        <tr><td><code>ERC-721</code></td><td>Non-fungible tokens (NFTs)</td></tr>
+        <tr><td><code>ERC-1155</code></td><td>Multi-token standard</td></tr>
+        <tr><td><code>ERC-4626</code></td><td>Tokenized vaults</td></tr>
+        <tr><td><code>ERC-2612</code></td><td>Gasless approvals (permit)</td></tr>
+        <tr><td><code>ERC-1967</code></td><td>Proxy storage slots</td></tr>
+        <tr><td><code>ERC-165</code></td><td>Interface detection</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card c5">
+    <h2><span class="num">22</span>Upgradeable Proxies</h2>
+    <div class="body">
+      <ul>
+        <li><b>Transparent</b> — admin logic in proxy</li>
+        <li><b>UUPS</b> — upgrade logic in implementation</li>
+        <li><b>Beacon</b> — many proxies share one implementation</li>
+        <li>Use <code>initializer</code> instead of constructor</li>
+        <li>Never reorder/remove storage variables</li>
+      </ul>
+<pre class="sol">function initialize(address o) public initializer {
+    __Ownable_init(o);
+}</pre>
+    </div>
+  </div>
+
+  <div class="card c4">
+    <h2><span class="num">23</span>Inline Assembly (Yul)</h2>
+    <div class="body">
+<pre class="sol">function getSlot0() external view
+    returns (uint256 v) {
+    assembly {
+        v := sload(0)          // read slot 0
+        let p := mload(0x40)   // free mem ptr
+    }
+}</pre>
+      <div class="warn">Bypasses compiler safety checks — use only when needed.</div>
+    </div>
+  </div>
+
+  <div class="card c8">
+    <h2><span class="num">24</span>Dev Toolkit</h2>
+    <div class="body">
+      <table>
+        <tr><td><b>Foundry</b></td><td><code>forge</code>, <code>cast</code>, <code>anvil</code></td></tr>
+        <tr><td><b>Hardhat</b></td><td>JS/TS framework, plugins</td></tr>
+        <tr><td><b>Remix</b></td><td>Browser IDE for prototyping</td></tr>
+        <tr><td><b>OpenZeppelin</b></td><td>Audited contract library</td></tr>
+        <tr><td><b>Slither</b></td><td>Static analysis</td></tr>
+        <tr><td><b>Ethers / Viem</b></td><td>Frontend interaction</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div><b style="color:#dbe2f0">Solidity Cheat Sheet</b> · Blockchain Developer Roadmap</div>
+  <div class="legend">
+    <span class="k">■ keyword</span><span class="t">■ type</span><span class="g">■ global</span><span class="f">■ builtin</span><span class="s">■ string</span><span class="n">■ number</span><span class="c">■ comment</span>
+  </div>
+</footer>
+
+<script>
+  const KEYWORDS = /^(pragma|solidity|import|contract|interface|library|abstract|is|function|modifier|event|error|emit|struct|enum|mapping|returns|return|if|else|for|while|do|break|continue|require|revert|assert|try|catch|new|delete|using|constructor|receive|fallback|public|private|internal|external|view|pure|payable|constant|immutable|virtual|override|memory|storage|calldata|indexed|unchecked|assembly|let|super|this|true|false|initializer|nonReentrant|onlyOwner|minAmount|type)$/;
+  const TYPES = /^(address|bool|string|bytes\d*|u?int\d*|Status|User|IERC20|Ownable|Base|Child|MathLib|Calc|MyToken|Transfer|LowBalance|NotOwner|Error)$/;
+  const GLOBALS = /^(msg|block|tx|abi)$/;
+  const BUILTINS = /^(keccak256|ecrecover|gasleft|sload|mload|push|pop|length|call|transfer|send|selector|encode|encodePacked|encodeWithSelector|encodeCall|encodeWithSignature|decode|max|sender|value)$/;
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const TOKEN = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b0x[0-9a-fA-F]+\b|\b\d+\b)|([A-Za-z_$][A-Za-z0-9_$]*)|([\s\S])/g;
+
+  document.querySelectorAll('pre.sol').forEach(pre => {
+    const src = pre.textContent;
+    pre.innerHTML = src.replace(TOKEN, (m, com, str, num, id, other) => {
+      if (com) return `<span class="c">${esc(com)}</span>`;
+      if (str) return `<span class="s">${esc(str)}</span>`;
+      if (num) return `<span class="n">${num}</span>`;
+      if (id) {
+        if (KEYWORDS.test(id)) return `<span class="k">${id}</span>`;
+        if (TYPES.test(id)) return `<span class="t">${id}</span>`;
+        if (GLOBALS.test(id)) return `<span class="g">${id}</span>`;
+        if (BUILTINS.test(id)) return `<span class="f">${id}</span>`;
+        return id;
+      }
+      return esc(other);
+    });
+  });
+  document.title = 'H=' + document.documentElement.scrollHeight;
+</script>
+</body>
+</html>

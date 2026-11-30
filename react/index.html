@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>React Zoomable Cheat Sheet</title>
+<meta name="description" content="A giant zoomable React cheat sheet: fundamentals, hooks, internals, patterns, ecosystem, React 19 and production — in learning order.">
+<style>
+:root{
+  --bg:#060a13; --board:#080d18; --dot:rgba(148,163,184,.09);
+  --panel:#0f172a; --panel2:#131d33; --line:#1e293b; --line2:#2a3a57;
+  --text:#e2e8f0; --muted:#94a3b8; --dim:#64748b; --codebg:#0a1020;
+  --ok:#34d399; --hit:#fbbf24;
+  --tk-k:#c792ea; --tk-s:#a5e075; --tk-c:#5f7393; --tk-t:#f07178; --tk-h:#ffcb6b; --tk-f:#82aaff; --tk-n:#f78c6c; --tk-C:#89ddff;
+  --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Fira Code",Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --topbar:58px;
+}
+[data-theme=light]{
+  --bg:#e9edf3; --board:#f6f8fb; --dot:rgba(15,23,42,.10);
+  --panel:#ffffff; --panel2:#f1f5f9; --line:#dbe2ea; --line2:#c5d0dc;
+  --text:#0f172a; --muted:#475569; --dim:#64748b; --codebg:#0f172a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+/* ---------- viewport & board ---------- */
+#viewport{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;overscroll-behavior:none}
+#viewport.dragging{cursor:grabbing}
+#board{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;padding:150px 180px 260px;
+  background-color:var(--board);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.6px);background-size:32px 32px;
+  border-radius:40px;user-select:none;-webkit-user-select:none}
+#board.moving{will-change:transform}
+
+/* ---------- hero ---------- */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:140px}
+.hero-logo{width:200px;height:200px;color:#61dafb;filter:drop-shadow(0 0 40px rgba(97,218,251,.35));animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{font:900 150px/1 var(--sans);margin:30px 0 10px;letter-spacing:-.03em;
+  background:linear-gradient(90deg,#61dafb,#a78bfa 45%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{font-size:34px;color:var(--muted);max-width:2600px;margin:0 0 60px}
+.path{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:22px}
+.pill{display:flex;align-items:center;gap:16px;padding:20px 34px;border-radius:999px;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--panel));
+  font:800 30px var(--sans);color:var(--text)}
+.pill b{color:var(--c);font-family:var(--mono)}
+.arrow{font-size:40px;color:var(--dim)}
+.howto{margin-top:50px;display:flex;gap:40px;flex-wrap:wrap;justify-content:center;font-size:24px;color:var(--muted)}
+.howto span b{color:var(--text)}
+
+/* ---------- stages ---------- */
+.stages{--W:600px;--G:30px;display:grid;grid-template-columns:repeat(2,calc(var(--W)*4 + var(--G)*3));gap:200px 170px;align-items:start}
+.stage{position:relative}
+.stage.full{grid-column:1/-1}
+.stage-head{display:flex;align-items:flex-end;gap:34px;padding-bottom:22px;margin-bottom:40px;border-bottom:6px solid var(--c)}
+.stage-num{font:900 150px/.78 var(--sans);color:var(--c)}
+.stage-title{font:900 76px/1 var(--sans);letter-spacing:-.02em}
+.stage-sub{font-size:28px;color:var(--muted);margin-top:10px}
+.stage-meta{margin-left:auto;font:700 24px var(--mono);color:var(--c);white-space:nowrap;padding-bottom:8px}
+.cols{display:flex;gap:var(--G);align-items:flex-start}
+.col{flex:1;min-width:var(--W);display:flex;flex-direction:column;gap:var(--G)}
+
+/* ---------- cards ---------- */
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:18px;padding:20px 24px 18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .2s,outline-color .2s}
+[data-theme=light] .card{box-shadow:0 6px 20px rgba(15,23,42,.08)}
+.card>header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.card h3{margin:0;font-size:23px;line-height:1.2;flex:1}
+.num{font:800 13px var(--mono);color:var(--c);border:1.5px solid var(--c);border-radius:7px;padding:2px 7px;white-space:nowrap}
+.chk{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line2);background:transparent;color:transparent;font-weight:900;display:grid;place-items:center;flex:none}
+.chk:hover{border-color:var(--ok);color:var(--ok)}
+.card.done .chk{background:var(--ok);border-color:var(--ok);color:#052e1c}
+.card.done{border-top-color:var(--ok)}
+.card p{margin:8px 0}
+.card h4{margin:16px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+.card ul,.card ol{margin:6px 0;padding-left:22px}
+.card li{margin:4px 0}
+.card li::marker{color:var(--c)}
+.card code{font:13.5px var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.card b{color:var(--text)}
+.tip,.warn{margin:10px 0;padding:10px 14px;border-radius:10px;font-size:14.5px;border-left:4px solid}
+.tip{background:rgba(52,211,153,.08);border-color:var(--ok)}
+.warn{background:rgba(248,113,113,.08);border-color:#f87171}
+.tip::before{content:"💡 ";}
+.warn::before{content:"⚠️ ";}
+
+.code{position:relative;margin:10px 0}
+.code pre{margin:0;background:var(--codebg);color:#d6deeb;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  font:13px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word;tab-size:2}
+.code .lang{position:absolute;top:-9px;left:12px;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--c);color:#0b1020;border-radius:5px;padding:1px 7px}
+.code .copy{position:absolute;top:8px;right:8px;font:600 11px var(--sans);padding:3px 9px;border-radius:6px;border:1px solid #2a3a57;background:#131d33;color:#94a3b8;opacity:.0;transition:opacity .15s}
+.code:hover .copy{opacity:1}
+.code .copy.ok{color:var(--ok);border-color:var(--ok);opacity:1}
+.tk-k{color:var(--tk-k)} .tk-s{color:var(--tk-s)} .tk-c{color:var(--tk-c);font-style:italic} .tk-t{color:var(--tk-t)}
+.tk-h{color:var(--tk-h)} .tk-f{color:var(--tk-f)} .tk-n{color:var(--tk-n)} .tk-C{color:var(--tk-C)}
+
+table.tb{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.tb th{text-align:left;color:var(--c);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--line2);padding:6px 8px}
+.tb td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.tb tr:last-child td{border-bottom:none}
+
+/* diagrams */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.node{padding:8px 12px;border-radius:10px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);font-weight:700;font-size:14px;text-align:center}
+.node small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.node.alt{border-style:dashed}
+.flow .to{color:var(--dim);font-weight:900}
+.tree{font:13.5px/1.7 var(--mono);background:var(--panel2);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.box{border:2px solid var(--c);border-radius:12px;padding:10px 12px;font-size:14px}
+.box.b2{border-color:var(--alt,#a78bfa)}
+.box h5{margin:0 0 4px;font-size:14px;color:var(--c)}
+.box.b2 h5{color:var(--alt,#a78bfa)}
+
+/* semantic zoom: big titles when zoomed far out */
+#board.far .card::after{content:attr(data-title);position:absolute;inset:-1px;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:24px;border-radius:18px;background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--text);
+  font:800 var(--farfs,40px)/1.1 var(--sans);overflow:hidden;overflow-wrap:anywhere;border-top:5px solid var(--c)}
+#board.far .card.done::after{color:var(--ok)}
+
+/* search */
+#board.searching .card{opacity:.16}
+#board.searching .card.hit{opacity:1;outline:6px solid var(--hit);outline-offset:6px}
+.card.focus{outline:6px solid var(--c);outline-offset:6px}
+
+.footer{margin-top:200px;text-align:center;color:var(--dim);font-size:26px}
+
+/* ---------- chrome UI ---------- */
+.ui{position:fixed;z-index:20}
+#topbar{top:0;left:0;right:0;height:var(--topbar);display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;white-space:nowrap}
+.brand svg{width:26px;height:26px;color:#61dafb}
+.btn{height:36px;min-width:36px;padding:0 11px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;white-space:nowrap}
+.btn:hover{border-color:#61dafb}
+.btn.on{border-color:#61dafb;color:#61dafb}
+.grp{display:flex;align-items:center;gap:4px}
+#zoomPct{min-width:58px;text-align:center;font:700 13px var(--mono)}
+.search{position:relative;flex:1;max-width:420px;min-width:160px}
+.search input{width:100%;height:36px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--text);padding:0 70px 0 12px;font:14px var(--sans);outline:none}
+.search input:focus{border-color:#61dafb;box-shadow:0 0 0 3px rgba(97,218,251,.15)}
+#hitCount{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:12px var(--mono);color:var(--dim)}
+.progress{display:flex;align-items:center;gap:8px;font:600 12.5px var(--mono);color:var(--muted);white-space:nowrap}
+.bar{width:90px;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#61dafb);transition:width .3s}
+.spacer{flex:1}
+
+#minimap{right:16px;bottom:16px;border-radius:12px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel) 92%,transparent);padding:6px;cursor:crosshair;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#minimap canvas{display:block;border-radius:6px}
+
+#toc{top:var(--topbar);left:0;bottom:0;width:320px;overflow:auto;background:color-mix(in srgb,var(--panel) 96%,transparent);border-right:1px solid var(--line);padding:12px 10px 40px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transform:translateX(-100%);transition:transform .25s}
+#toc.open{transform:none}
+#toc .ts{margin:14px 6px 4px;font:800 13px var(--sans);color:var(--c);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+#toc .tc{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:7px;font-size:13.5px;color:var(--text)}
+#toc .tc:hover{background:var(--panel2)}
+#toc .tc i{font:normal 11px var(--mono);color:var(--dim);min-width:26px}
+#toc .tc.done{color:var(--ok)}
+#toc .tc.done::after{content:"✓";margin-left:auto}
+
+#toast{left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:10px 16px;font-size:13.5px;color:var(--muted);
+  box-shadow:0 10px 30px rgba(0,0,0,.35);transition:opacity .4s;max-width:92vw;text-align:center}
+#toast b{color:var(--text)}
+#toast.hide{opacity:0;pointer-events:none}
+
+#help{inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);z-index:40}
+#help .dlg{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:22px 26px;max-width:560px;width:92vw}
+#help h2{margin:0 0 12px}
+#help table{width:100%;border-collapse:collapse;font-size:14px}
+#help td{padding:6px 4px;border-bottom:1px solid var(--line)}
+kbd{font:12px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--panel2)}
+@media (max-width:1100px){.hide-md{display:none!important}}
+@media (max-width:700px){.hide-sm{display:none!important}#minimap{display:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="board"></div></div>
+
+<header id="topbar" class="ui">
+  <button class="btn" id="tocBtn" title="Contents (T)">☰</button>
+  <div class="brand hide-sm"><svg viewBox="-11.5 -10.23 23 20.46"><circle r="2.05" fill="currentColor"/><g stroke="currentColor" fill="none"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(120)"/></g></svg>React Cheat Sheet</div>
+  <div class="search"><input id="q" type="search" placeholder="Search concepts…  ( / )" autocomplete="off"><span id="hitCount"></span></div>
+  <div class="grp hide-sm">
+    <button class="btn" id="prevBtn" title="Previous concept (P)">◀</button>
+    <button class="btn" id="nextBtn" title="Next concept in learning order (N)">Next ▶</button>
+  </div>
+  <div class="progress hide-md" title="Concepts marked as learned"><div class="bar"><i id="barFill"></i></div><span id="progTxt">0/0</span></div>
+  <div class="spacer"></div>
+  <div class="grp">
+    <button class="btn" id="zoomOut" title="Zoom out (−)">−</button>
+    <span id="zoomPct">100%</span>
+    <button class="btn" id="zoomIn" title="Zoom in (+)">+</button>
+    <button class="btn" id="fitBtn" title="Fit whole sheet (0)">Fit</button>
+    <button class="btn hide-sm" id="oneBtn" title="Actual size (1)">1:1</button>
+  </div>
+  <button class="btn hide-md" id="wheelBtn" title="What the mouse wheel / two-finger scroll does (W)">Wheel: Zoom</button>
+  <button class="btn" id="themeBtn" title="Toggle theme">◐</button>
+  <button class="btn" id="helpBtn" title="Shortcuts (?)">?</button>
+</header>
+
+<nav id="toc" class="ui" aria-label="Contents"></nav>
+<div id="minimap" class="ui" title="Minimap — click or drag to navigate"><canvas id="mm"></canvas></div>
+<div id="toast" class="ui">
+  <b>Scroll / pinch</b> to zoom · <b>drag</b> to pan · <b>double-click</b> a card to focus it · <b>N / P</b> walk concepts in order · <b>?</b> shortcuts
+</div>
+<div id="help" class="ui" hidden>
+  <div class="dlg">
+    <h2>Navigation</h2>
+    <table>
+      <tr><td>Zoom</td><td>Mouse wheel · trackpad pinch · <kbd>Ctrl/⌘</kbd>+scroll · <kbd>+</kbd> <kbd>−</kbd></td></tr>
+      <tr><td>Pan</td><td>Drag anywhere · arrow keys · <kbd>Shift</kbd>+scroll · two-finger scroll (in “Wheel: Pan” mode)</td></tr>
+      <tr><td>Focus a card</td><td>Double-click it · or pick from <kbd>T</kbd> contents</td></tr>
+      <tr><td>Fit everything</td><td><kbd>0</kbd> or double-click empty space</td></tr>
+      <tr><td>Actual size</td><td><kbd>1</kbd></td></tr>
+      <tr><td>Learning order</td><td><kbd>N</kbd> next · <kbd>P</kbd> previous</td></tr>
+      <tr><td>Search</td><td><kbd>/</kbd> then type · <kbd>Enter</kbd> jumps to next match · <kbd>Esc</kbd> clears</td></tr>
+      <tr><td>Mark learned</td><td>Click the ✓ box on a card (saved in this browser)</td></tr>
+      <tr><td>Wheel mode</td><td><kbd>W</kbd> toggles scroll = zoom / pan</td></tr>
+    </table>
+    <p style="text-align:right;margin:14px 0 0"><button class="btn" id="helpClose">Got it</button></p>
+  </div>
+</div>
+
+<noscript><p style="position:fixed;inset:40px;color:#fff">This cheat sheet needs JavaScript enabled.</p></noscript>
+<script src="data-1.js"></script>
+<script src="data-2.js"></script>
+<script src="data-3.js"></script>
+<script src="data-4.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
